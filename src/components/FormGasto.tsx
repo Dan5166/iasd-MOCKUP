@@ -74,17 +74,20 @@ export function FormGasto({
       beneficiario: "",
       rutCuenta: "",
       email: "",
-    }
+    },
   );
+
+  const monto = Number(fd.valor);
 
   const MAX_MONTO = 1_000_000;
 
+  const AUTORIZACIONES_MAYOR_MONTO = ["PASTOR", "PRIMER ANCIANO"];
+
   const [modoCuenta, setModoCuenta] = useState<ModoCuenta>(
-    user.cuentas.length ? "existente" : "nueva"
+    user.cuentas.length ? "existente" : "nueva",
   );
   const [cuentaSeleccionada, setCuentaSeleccionada] = useState<string>("");
   const [guardarCuenta, setGuardarCuenta] = useState<boolean>(false);
-
   function validarCampos(): boolean {
     const obligatorios = [
       fd.tipoDocumento,
@@ -101,6 +104,17 @@ export function FormGasto({
     if (obligatorios.some((v) => !v)) {
       alert("❌ Debe completar todos los campos obligatorios");
       return false;
+    }
+
+    const monto = Number(fd.valor);
+
+    if (monto > MAX_MONTO) {
+      if (!AUTORIZACIONES_MAYOR_MONTO.includes(fd.autorizacion)) {
+        alert(
+          "❌ Gastos sobre $1.000.000 requieren autorización de Pastor o Primer Anciano",
+        );
+        return false;
+      }
     }
 
     if (modoCuenta === "existente" && !cuentaSeleccionada) {
@@ -136,11 +150,6 @@ export function FormGasto({
       return;
     }
 
-    if (Number(fd.valor) > MAX_MONTO) {
-      alert("❌ Monto máximo permitido $1.000.000");
-      return;
-    }
-
     let cuentaId: number | string;
 
     if (modoCuenta === "existente") {
@@ -162,7 +171,7 @@ export function FormGasto({
                 ...prev,
                 cuentas: [...prev.cuentas, nuevaCuenta],
               }
-            : prev
+            : prev,
         );
       }
 
@@ -197,9 +206,7 @@ export function FormGasto({
             label="Fecha del documento"
             icon="fa-calendar-days"
             value={fd.fechaDocumento}
-            onChange={(e) =>
-              setFd({ ...fd, fechaDocumento: e.target.value })
-            }
+            onChange={(e) => setFd({ ...fd, fechaDocumento: e.target.value })}
           />
 
           <Input
@@ -211,19 +218,24 @@ export function FormGasto({
             onChange={(e) => setFd({ ...fd, valor: e.target.value })}
           />
 
+          {Number(fd.valor) > MAX_MONTO && (
+            <p className="text-xs text-red-600 mt-1">
+              ⚠️ Montos sobre $1.000.000 requieren autorización de Pastor o
+              Primer Anciano
+            </p>
+          )}
+
           <Select
             required
             label="Autorización"
             icon="fa-circle-check"
             value={fd.autorizacion}
-            onChange={(e) =>
-              setFd({ ...fd, autorizacion: e.target.value })
+            onChange={(e) => setFd({ ...fd, autorizacion: e.target.value })}
+            options={
+              monto > MAX_MONTO
+                ? ["PASTOR", "PRIMER ANCIANO"]
+                : ["DIRECTOR DE DEPARTAMENTO", "PASTOR", "PRIMER ANCIANO"]
             }
-            options={[
-              "DIRECTOR DE DEPARTAMENTO",
-              "PASTOR",
-              "PRIMER ANCIANO",
-            ]}
           />
 
           <Input
@@ -231,9 +243,7 @@ export function FormGasto({
             label="Número documento"
             icon="fa-hashtag"
             value={fd.numeroDocumento}
-            onChange={(e) =>
-              setFd({ ...fd, numeroDocumento: e.target.value })
-            }
+            onChange={(e) => setFd({ ...fd, numeroDocumento: e.target.value })}
           />
 
           <Input
@@ -249,9 +259,7 @@ export function FormGasto({
             label="RUT emisor"
             icon="fa-id-card"
             value={fd.rutProveedor}
-            onChange={(e) =>
-              setFd({ ...fd, rutProveedor: e.target.value })
-            }
+            onChange={(e) => setFd({ ...fd, rutProveedor: e.target.value })}
           />
 
           <Select
@@ -321,11 +329,32 @@ export function FormGasto({
 
         {modoCuenta === "nueva" && (
           <div className="grid md:grid-cols-2 gap-4">
-            <Input required label="Banco" onChange={(e)=>setFd({...fd,banco:e.target.value})}/>
-            <Input required label="Número cuenta" onChange={(e)=>setFd({...fd,numeroCuenta:e.target.value})}/>
-            <Input required label="Beneficiario" onChange={(e)=>setFd({...fd,beneficiario:e.target.value})}/>
-            <Input required label="RUT titular" onChange={(e)=>setFd({...fd,rutCuenta:e.target.value})}/>
-            <Input required label="Email" className="md:col-span-2" onChange={(e)=>setFd({...fd,email:e.target.value})}/>
+            <Input
+              required
+              label="Banco"
+              onChange={(e) => setFd({ ...fd, banco: e.target.value })}
+            />
+            <Input
+              required
+              label="Número cuenta"
+              onChange={(e) => setFd({ ...fd, numeroCuenta: e.target.value })}
+            />
+            <Input
+              required
+              label="Beneficiario"
+              onChange={(e) => setFd({ ...fd, beneficiario: e.target.value })}
+            />
+            <Input
+              required
+              label="RUT titular"
+              onChange={(e) => setFd({ ...fd, rutCuenta: e.target.value })}
+            />
+            <Input
+              required
+              label="Email"
+              className="md:col-span-2"
+              onChange={(e) => setFd({ ...fd, email: e.target.value })}
+            />
 
             <label className="md:col-span-2 flex items-center gap-2 text-sm">
               <input
